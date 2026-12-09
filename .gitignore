@@ -1,0 +1,12 @@
+# dependencias
+node_modules/
+
+# build generado
+dist/
+
+# caché de Astro
+.astro/
+
+# registros y sistema
+npm-debug.log*
+.DS_Store
