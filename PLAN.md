@@ -1,6 +1,7 @@
-# Plan: 2048 con tema pastel 🍬
+# Plan: mimi tablas — un 2048 con tema pastel 🍬
 
 Proyecto de codemimi. Juego 2048 recreado desde cero con colores pastel.
+Nombre elegido por codemimi: **mimi tablas**.
 Este archivo es el punto de partida para la sesión de OpenCode en esta carpeta.
 
 ## Objetivo de aprendizaje
