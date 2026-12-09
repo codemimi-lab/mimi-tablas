@@ -10,3 +10,5 @@ dist/
 # registros y sistema
 npm-debug.log*
 .DS_Store
+.vercel
+.env*
