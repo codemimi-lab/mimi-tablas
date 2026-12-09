@@ -1,16 +1,220 @@
 ---
-// Página de inicio: por ahora un marcador para verificar que Astro funciona.
-// En el paso 3 aquí irá el tablero 4×4 con el tema pastel.
+// Maqueta estática del 2048 pastel.
+// El frontmatter (este bloque ---) se ejecuta al construir la página:
+// aquí prepararemos los datos; abajo, el HTML los pinta.
+// En el paso 4 estos datos vendrán del estado real del juego.
+const ejemplo = [
+  { v: 2, r: 0, c: 0 },
+  { v: 4, r: 0, c: 1 },
+  { v: 8, r: 0, c: 2 },
+  { v: 16, r: 0, c: 3 },
+  { v: 32, r: 1, c: 0 },
+  { v: 64, r: 1, c: 1 },
+  { v: 128, r: 1, c: 2 },
+  { v: 256, r: 1, c: 3 },
+  { v: 512, r: 2, c: 0 },
+  { v: 1024, r: 2, c: 1 },
+  { v: 2048, r: 2, c: 2 },
+  { v: 4096, r: 2, c: 3 },
+  { v: 8192, r: 3, c: 0 },
+];
 ---
 
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="2048 con tema pastel, un proyecto de codemimi." />
     <title>2048 pastel · codemimi</title>
   </head>
   <body>
-    <h1>2048 pastel 🍬</h1>
-    <p>Proyecto de codemimi — en construcción.</p>
+    <main class="wrap">
+      <header class="top">
+        <div class="titles">
+          <h1>2048</h1>
+          <p class="sub">tema pastel 🍬 · codemimi</p>
+        </div>
+        <div class="scores">
+          <div class="score-box">
+            <span class="label">Puntos</span>
+            <span class="value" id="score">0</span>
+          </div>
+          <div class="score-box">
+            <span class="label">Récord</span>
+            <span class="value" id="best">0</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <p class="hint">Junta los números iguales hasta llegar a <strong>2048</strong>.</p>
+        <button id="new-game" type="button">Nueva partida</button>
+      </div>
+
+      <div class="board" id="board">
+        <!-- Capa 1: las 16 casillas fijas (los "huecos") -->
+        {Array.from({ length: 16 }, (_, i) => <div class="cell" data-i={i}></div>)}
+        <!-- Capa 2: las fichas, colocadas por fila (--r) y columna (--c) -->
+        <div class="tiles">
+          {ejemplo.map((t) => (
+            <div class={`tile tile-${t.v}`} style={`--r:${t.r};--c:${t.c}`}>
+              {t.v}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <footer class="pie">
+        <p>Teclado: flechas o WASD · En móvil: desliza el dedo.</p>
+      </footer>
+    </main>
+
+    <style>
+      /* ===== TEMA PASTEL: cambiar de piel = tocar solo este bloque ===== */
+      :root {
+        --bg: #faf5ff;          /* lavanda muy claro */
+        --board: #e9dfcf;       /* arena suave */
+        --cell-bg: #f4ecdf;     /* huecos un poco más claros que el tablero */
+        --text: #5c5470;        /* texto oscuro */
+        --card: #ffffff;
+        --accent: #f8d7da;      /* rosa empolvado para el botón */
+
+        /* Geometría: el tablero se adapta al móvil y topa en 440px */
+        --size: min(92vw, 440px);
+        --gap: 10px;
+        /* lado de cada ficha = (tablero - 5 huecos de separación) / 4 */
+        --cell: calc((var(--size) - 5 * var(--gap)) / 4);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        display: flex;
+        justify-content: center;
+      }
+
+      .wrap {
+        width: var(--size);
+        padding: 24px 0 32px;
+      }
+
+      /* ===== Cabecera: título + marcadores ===== */
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 10vw, 3rem);
+        line-height: 1;
+      }
+      .sub { margin: 6px 0 0; font-size: .85rem; opacity: .8; }
+
+      .scores { display: flex; gap: 8px; }
+      .score-box {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 8px 14px;
+        text-align: center;
+        min-width: 74px;
+        box-shadow: 0 2px 6px rgba(92, 84, 112, .08);
+      }
+      .label {
+        display: block;
+        font-size: .68rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        opacity: .7;
+      }
+      .value { font-size: 1.25rem; font-weight: 700; }
+
+      /* ===== Barra de herramientas ===== */
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0 14px;
+      }
+      .hint { margin: 0; font-size: .85rem; }
+      #new-game {
+        background: var(--accent);
+        color: var(--text);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 600;
+        font-size: .85rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #new-game:hover { filter: brightness(.97); }
+
+      /* ===== Tablero: capa de huecos + capa de fichas ===== */
+      .board {
+        position: relative;
+        width: var(--size);
+        height: var(--size);
+        padding: var(--gap);
+        background: var(--board);
+        border-radius: 16px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: var(--gap);
+        touch-action: none; /* el dedo desliza fichas, no hace scroll */
+      }
+      .cell { background: var(--cell-bg); border-radius: 10px; }
+
+      .tiles { position: absolute; inset: var(--gap); }
+      .tile {
+        position: absolute;
+        width: var(--cell);
+        height: var(--cell);
+        /* cada ficha se mueve a su (fila, columna) con una fórmula */
+        transform: translate(
+          calc(var(--c) * (var(--cell) + var(--gap))),
+          calc(var(--r) * (var(--cell) + var(--gap)))
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: calc(var(--cell) * .42);
+        transition: transform .12s ease; /* futuro deslizamiento */
+      }
+
+      /* ===== Colores por valor (tabla del PLAN.md) ===== */
+      .tile-2    { background: #f8d7da; color: #5c5470; }
+      .tile-4    { background: #ffe5d0; color: #5c5470; }
+      .tile-8    { background: #d4f0db; color: #5c5470; }
+      .tile-16   { background: #e2d9f3; color: #5c5470; }
+      .tile-32   { background: #d6e8f7; color: #5c5470; }
+      .tile-64   { background: #cdb4db; color: #fff; }
+      /* 128+: rampa lila cada vez más intensa, texto blanco */
+      .tile-128  { background: #b39ddb; color: #fff; }
+      .tile-256  { background: #9575cd; color: #fff; }
+      .tile-512  { background: #7e57c2; color: #fff; }
+      .tile-1024 { background: #673ab7; color: #fff; }
+      .tile-2048 { background: #5e35b1; color: #fff; }
+      .tile-4096 { background: #4527a0; color: #fff; }
+      .tile-8192 { background: #311b92; color: #fff; }
+
+      /* números largos: letra más pequeña para que quepan */
+      .tile-128, .tile-256, .tile-512 { font-size: calc(var(--cell) * .34); }
+      .tile-1024, .tile-2048, .tile-4096, .tile-8192 { font-size: calc(var(--cell) * .27); }
+
+      .pie { margin-top: 16px; font-size: .8rem; opacity: .75; text-align: center; }
+      .pie p { margin: 0; }
+    </style>
   </body>
 </html>
